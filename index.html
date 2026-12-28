@@ -1,0 +1,90 @@
+<!doctype html><html lang="es-MX"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>MH Performance</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:840px;padding:22px 16px 120px;background:#f5f5f7;color:#171719;font:16px -apple-system,BlinkMacSystemFont,Arial,sans-serif}header,.row,nav,article{display:flex;align-items:center;justify-content:space-between;gap:10px}header{font-size:12px;letter-spacing:2px;font-weight:700}b.logo{font:bold italic 20px Arial;letter-spacing:-2px;background:black;color:white;padding:9px;border-radius:13px}h1{letter-spacing:-1.6px;font-size:36px;margin:26px 0 16px}h2{letter-spacing:-.7px;font-size:22px}small,p{color:#65656a;line-height:1.5}button,input,select{font:inherit;border:none;background:#e9e9ec;color:inherit;border-radius:14px;padding:12px;max-width:100%}button,summary,input[type=checkbox]{cursor:pointer}button:active{transform:scale(.97)}button.on,.primary{color:white;background:#111}input[type=date]{font-size:14px;letter-spacing:0;width:145px}section,article,details{padding:18px;background:white;border-radius:23px;margin:10px 0}summary{font-weight:600;line-height:1.45}article details{margin:0;padding:0;flex:1}article small{display:block;margin-top:4px}input[type=checkbox]{width:24px;height:24px;accent-color:black;flex:none}nav{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);width:min(95%,540px);background:#ffffffef;box-shadow:0 5px 34px #0002;border-radius:40px;padding:7px;gap:2px;backdrop-filter:blur(15px)}nav button{flex:1;background:transparent;font-size:14px;padding:14px 3px;border-radius:25px}.hero{display:flex;align-items:center;gap:6%;padding:24px 5%}.ring{width:43%;max-width:210px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center}.inner{background:white;border-radius:50%;width:84%;height:84%;display:flex;flex-direction:column;justify-content:center;text-align:center}.inner b{font-size:clamp(23px,6vw,40px);letter-spacing:-1px}.stats{flex:1;font-size:14px}progress{accent-color:#111;width:100%;height:10px;margin:5px 0 11px}label{display:block;font-size:14px}label input{width:100%;margin-top:6px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}svg{width:100%;max-height:230px}.week button{flex:1;padding:11px 0;font-size:14px}.week{gap:4px}li{margin:7px 0}ul{padding-left:19px}select{font-size:14px}article:has(:checked) summary{color:#666}button:hover{box-shadow:inset 0 0 0 1px #999}
+</style>
+<header><span><b class=logo>MH</b> PERFORMANCE</span><input aria-label="Fecha del registro" type=date id=day></header><div id=tools hidden><p class=row><small id=status>Bloqueo tras 5 min de inactividad</small><button onclick="lock()">Bloquear</button></p></div><main id=app></main><nav id=bar></nav>
+<script>
+const $=id=>document.getElementById(id),date=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),today=date(new Date())
+$('day').value=today
+const recipes={
+Z:['Plátano',90,1,23,0,'plátano 100','Come antes de entrenar si te cae bien.'],
+J:['Jugo de toronja',78,1,18,0,'jugo de toronja 200','Exprime y sirve sin azúcar.'],
+W:['Malteada de capuchino',118,27,0,0,'proteína X-Gear 30,agua 350,creatina 5','Agita con agua fría. Verifica los gramos de creatina en tu etiqueta.'],
+A:['Huevos a la mexicana',524,38,56,17,'huevo 100,claras 120,tortillas 100,panela 25,jitomate 80,cebolla 30,espinaca 40','En sartén antiadherente cocina la verdura, agrega dos huevos y las claras. Cocina hasta cuajar y sirve con panela y tortillas.'],
+B:['Chilaquiles con pollo',503,38,53,15,'tortillas 100,pollo 80,panela 30,aceite 5,jitomate 80,cebolla 30,espinaca 40','Corta las tortillas, agrega aceite y hornea en freidora a 180 °C por 7–10 min. Licúa jitomate y cebolla cocidos con chile al gusto. Calienta con pollo, baña los totopos y termina con panela. Acompaña con espinaca.'],
+C:['Pollo al limón con arroz',665,46,77,19,'pollo 120,arroz 230,aguacate 60,aceite 5,V','Saltea la verdura con el aceite. Mezcla pollo y arroz con limón. Recalienta con un poco de agua y agrega el aguacate al servir.'],
+D:['Lentejas con pollo y arroz',650,44,78,18,'pollo 90,lentejas 100,arroz 160,aguacate 60,aceite 5,V','Saltea la verdura y añade las lentejas con caldo, arroz y pollo. Agrega aguacate después de recalentar.'],
+E:['Camarones con tostadas',455,36,47,13,'camarón 120,tortillas 75,aguacate 70,F','Hornea las tortillas hasta dorar. Pica las verduras y mezcla con camarón cocido y limón. Añade aguacate al servir.'],
+F:['Tostadas de atún',460,36,47,14,'atún 115,tortillas 75,aguacate 70,F','Hornea las tortillas. Abre y escurre el atún al comer. Combina con verduras y aguacate.'],
+G:['Pulpo con aguacate',458,35,47,14,'pulpo 95,tortillas 65,aguacate 70,F','Rebana el pulpo cocido, mezcla con las verduras y limón. Sirve con aguacate y tortillas tostadas.'],
+H:['Salmón con papa',629,39,68,22,'salmón 145,papa 300,aceite 5,V','Cocina el salmón con pimienta. Dora la papa cocida con el aceite y acompaña con verduras al vapor.'],
+I:['Pollo al ajo con papas',636,39,68,24,'pollo 100,papa 300,aceite 20,V','Dora las papas y verduras con la mitad del aceite. Calienta el pollo con ajo y termina con el resto del aceite.']}
+recipes.R=['Plátano para correr',125,1,30,0,'plátano 130','Antes de una carrera habitual. Para tiradas largas ajusta la alimentación por separado.']
+recipes.L=[...recipes.C];Object.assign(recipes.L,{0:'Pollo con arroz · descanso',1:539,2:43,3:49,5:recipes.C[5].replace('230','130')})
+const plan=['Z W A C E H','J W B D F I','Z W A C G I','J W B D E H','Z W A C F H','R W B D E I J','J W A L G H'].map(x=>x.split(' ')),slots=['Antes de entrenar','Malteada','Desayuno','Comida','Media tarde','Cena','Con el desayuno'],fields=['Peso · kg','Ombligo · cm','Cintura · cm','Cuello · cm','Pecho · cm','Brazo · cm'],tabs=['Menú','Recetas','Avance','Compras']
+let page=0,metric=0,data={},warn=''
+let secret,salt,prior,queue=Promise.resolve(),timer
+const slot='mh-performance.v2',enc=new TextEncoder(),random=n=>crypto.getRandomValues(new Uint8Array(n)),bytes=a=>new Uint8Array(a)
+async function derive(p,s){
+ const k=await crypto.subtle.importKey('raw',enc.encode(p),'PBKDF2',false,['deriveKey'])
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:600000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+}
+async function persist(){
+ const iv=random(12),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},secret,enc.encode(JSON.stringify(data)))
+ const next=JSON.stringify({salt:[...salt],iv:[...iv],body:[...bytes(cipher)]})
+ if(localStorage.getItem(slot)!==prior)throw Error('conflict')
+ localStorage.setItem(slot,next);prior=next
+}
+function save(){
+ draw();$('status').textContent='Guardando…'
+ queue=queue.then(persist).then(()=>$('status').textContent='Guardado en este navegador').catch(()=>$('status').textContent='No se guardó. Revisa el espacio o si abriste otra pestaña.')
+}
+async function lock(){await queue;location.reload()}
+function resetTimer(){clearTimeout(timer);timer=setTimeout(lock,300000)}
+function gate(){
+ try{prior=localStorage.getItem(slot)}catch{return $('app').textContent='Habilita el almacenamiento local para continuar.'}
+ $('day').hidden=true;$('bar').style.display='none'
+ $('app').innerHTML='<section style="max-width:420px;margin:10vh auto;padding:30px"><small>MH / ACCESO LOCAL</small><h1>'+(prior?'Desbloquear':'Crea tu contraseña')+'</h1><p>Registros cifrados en este navegador. Sin sincronización. Guarda tu contraseña y exporta respaldos. Si pierdes la clave no podrás recuperar los datos.</p><form id="gate"><label>Contraseña<input required id="pw" type="password" minlength="12" autocomplete="'+(prior?'current':'new')+'-password"></label>'+(prior?'':'<p><label>Repite la contraseña · mínimo 12 caracteres<input required id="again" type="password" autocomplete="new-password"></label></p><label>Opcional · restaurar respaldo cifrado<input type=file accept=".json" id="restore"></label>')+'<p><button class=primary>Entrar</button></p><small role=alert id=err></small></form></section>'
+ $('gate').onsubmit=async e=>{
+ e.preventDefault();let b=e.target.querySelector('button');b.disabled=true
+ try{
+ const p=$('pw').value
+ if(!prior&&p!==$('again').value)return $('err').textContent='Las contraseñas no coinciden.'
+ let raw=prior||await $('restore').files[0]?.text(),box=raw?JSON.parse(raw):null
+ salt=box?bytes(box.salt):random(16);secret=await derive(p,salt)
+ data=box?JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(box.iv)},secret,bytes(box.body)))):{}
+ for(const [d,v] of Object.entries(data)){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!v||typeof v!=='object'||(v.body!=null&&(!Array.isArray(v.body)||v.body.some(n=>n!==null&&!Number.isFinite(n)))))throw Error()
+ }
+ if(!prior)await persist()
+ $('day').hidden=false;$('bar').style.display='flex';$('tools').hidden=false
+ for(let ev of ['pointerdown','keydown','scroll'])document.addEventListener(ev,resetTimer)
+ resetTimer();draw()
+ }catch{$('err').textContent='Revisa la contraseña, el respaldo y el acceso al almacenamiento.'}finally{b.disabled=false}
+ }
+}
+function items(k){return recipes[k][5].replace(',V',',brócoli 60,calabacita 50,nopal 40').replace(',F',',pepino 60,lechuga 40,jitomate 40,cebolla 10').split(',').map(s=>[s.slice(0,s.lastIndexOf(' ')),+s.split(' ').pop()])}
+function unit(n){return ['agua','jugo de toronja'].includes(n)?'ml':'g'}
+function card(k,i=-1,done=false){let [name,e,p,c,g,,prep]=recipes[k];return '<article><details><summary>'+name+'</summary><ul>'+items(k).map(([n,v])=>'<li>'+n+' · '+v+' '+unit(n)+'</li>').join('')+'</ul><p>'+prep+'</p><small>Proteínas animales, arroz, papa y lentejas cocidos. Atún escurrido. Huevo sin cascarón y verduras en crudo.</small></details>'+(i<0?'':'<input aria-label="Consumido '+name+'" type=checkbox '+(done?'checked':'')+' onchange="toggle('+i+',this.checked)">')+'</article>'.replace('xyz','') }
+function toggle(i,v){data[$('day').value][i]=v;save()}
+function draw(){
+let d=$('day').value||today,dt=new Date(d+'T12:00'),idx=(dt.getDay()+6)%7,log=data[d]??={},menu=plan[idx],week=n=>{let x=new Date(dt);x.setDate(x.getDate()-idx+n);return date(x)},html=''
+$('bar').innerHTML=tabs.map((s,i)=>'<button class="'+(i===page?'on':'')+'" onclick="page='+i+';draw();scrollTo(0,0)">'+s+'</button>').join('')
+if(page===0){
+let target=idx===5?2570:idx===6?2330:2450,tot=[0,0,0,0];menu.forEach((k,i)=>{if(log[i])tot.forEach((v,j)=>tot[j]+=recipes[k][j+1])})
+html='<h1>'+['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'][idx]+' <small style="font-size:16px;letter-spacing:0"> / '+(idx<5?'Fuerza':idx===5?'Carrera':'Descanso')+'</small></h1><div class="row week">'+plan.map((_,n)=>'<button class="'+(idx===n?'on':'')+'" onclick="pick(\''+week(n)+'\')">'+'LMMJVSD'[n]+'<br>'+week(n).slice(-2)+'</button>').join('')+'</div><section class=hero><div class=ring style="background:conic-gradient(#141414 '+Math.min(100,100*tot[0]/target)+'%,#ededf0 0)"><div class=inner><b>'+tot[0]+'</b><small>de '+target+' kcal</small></div></div><div class=stats>'+['Proteína','Carbos','Grasa'].map((s,i)=>{let m=[188,267+(target-2450)/4,70][i];return '<div class=row>'+s+' <b>'+tot[i+1]+'/'+m+' g</b></div><progress value='+tot[i+1]+' max='+m+'></progress>'}).join('')+'</div></section><h2>Tu menú</h2><p>Toca el platillo para ver la receta. Marca lo que comiste.</p>'+menu.map((k,i)=>'<small>'+(idx===6&&i===0?'Con el desayuno':slots[i])+' · '+recipes[k][1]+' kcal</small>'+card(k,i,log[i])).join('')+'<p>Valores aproximados. Mantén los tuppers perecederos a 4 °C o menos hasta consumirlos.</p>'
+}else if(page===1)html='<h1>Recetas</h1>'+Object.keys(recipes).map(k=>'<small>'+recipes[k][1]+' kcal · '+recipes[k][2]+' g proteína · '+recipes[k][3]+' g carbos · '+recipes[k][4]+' g grasa</small>'+card(k)).join('')
+else if(page===2){
+let arr=Object.keys(data).sort().filter(x=>data[x].body?.[metric]>0),vals=arr.map(x=>data[x].body[metric]),low=Math.min(...vals),range=Math.max(...vals)-low||1,pts=vals.map((v,i)=>[25+550*(Date.parse(arr[i])-Date.parse(arr[0]))/(Date.parse(arr.at(-1))-Date.parse(arr[0])||1),155-125*(v-low)/range])
+html='<h1>Tu avance</h1><section><select onchange="metric=+this.value;draw()">'+fields.map((s,i)=>'<option value='+i+' '+(i===metric?'selected':'')+'>'+s+'</option>').join('')+'</select>'+(arr.length?'<h2>'+vals.at(-1)+' · '+(vals.at(-1)-vals[0]).toFixed(1)+' desde el inicio</h2><svg viewBox="0 0 600 185"><path stroke="#ddd" d="M0 30H600M0 92H600M0 155H600"/><polyline fill="none" stroke="black" stroke-width="4" points="'+pts.join(' ')+'"/>'+pts.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="6"/>').join('')+'</svg>'+arr.map((x,i)=>'<p class=row><button onclick="pick(\''+x+'\')">'+x+'</button><b>'+vals[i]+'</b></p>').reverse().join(''):'<p>Guarda tu primera medición para iniciar la gráfica.</p>')+'</section><form onsubmit="event.preventDefault();record()"><h2>Medidas del '+d+'</h2><div class=grid>'+fields.map((s,i)=>'<label>'+s+'<input id=f'+i+' type=number step=0.1 min=0.1 max=500 inputmode=decimal value="'+(log.body?.[i]||'')+'"></label>').join('')+'</div><p><button class=primary>Guardar medidas</button></p></form><small>Solo en este navegador. Guarda una copia antes de borrar datos o cambiar de dispositivo.</small><p><button onclick="backup()">Exportar respaldo cifrado</button></p>'
+}else{
+let sums={};plan.flat().forEach(k=>items(k).forEach(([n,v])=>sums[n]=(sums[n]||0)+v))
+html='<h1>Compras</h1><p>Semana del '+week(0)+' · Cantidades para servir. Pollo, pescado, mariscos, arroz, papa y lentejas en peso cocido. Considera la merma al comprar.</p>'+Object.keys(sums).sort().map((n,i)=>'<article><label class=row><input type=checkbox '+(data[week(0)]?.['s'+i]?'checked':'')+' onchange="shop(\''+week(0)+'\','+i+',this.checked)">'+n+'</label><b>'+sums[n]+' '+unit(n)+'</b></article>').join('')+'<p>Al gusto · ajo, limón, chile y pimienta.</p>'
+}
+$('app').innerHTML=warn+html}
+function shop(d,i,v){(data[d]??={})['s'+i]=v;save()}
+function pick(d){$('day').value=d;draw()}
+function record(){data[$('day').value].body=fields.map((_,i)=>+$('f'+i).value||null);save();scrollTo(0,0)}
+async function backup(){await queue;let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([prior],{type:'application/json'}));a.download='registro-MH.json';a.click()}
+$('day').onchange=()=>pick($('day').value||today);gate()
+</script></html>
