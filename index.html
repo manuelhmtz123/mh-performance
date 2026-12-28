@@ -1,7 +1,7 @@
 <!doctype html><html lang="es-MX"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>MH Performance</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:840px;padding:22px 16px 120px;background:#f5f5f7;color:#171719;font:16px -apple-system,BlinkMacSystemFont,Arial,sans-serif}header,.row,nav,article{display:flex;align-items:center;justify-content:space-between;gap:10px}header{font-size:12px;letter-spacing:2px;font-weight:700}b.logo{font:bold italic 20px Arial;letter-spacing:-2px;background:black;color:white;padding:9px;border-radius:13px}h1{letter-spacing:-1.6px;font-size:36px;margin:26px 0 16px}h2{letter-spacing:-.7px;font-size:22px}small,p{color:#65656a;line-height:1.5}button,input,select{font:inherit;border:none;background:#e9e9ec;color:inherit;border-radius:14px;padding:12px;max-width:100%}button,summary,input[type=checkbox]{cursor:pointer}button:active{transform:scale(.97)}button.on,.primary{color:white;background:#111}input[type=date]{font-size:14px;letter-spacing:0;width:145px}section,article,details{padding:18px;background:white;border-radius:23px;margin:10px 0}summary{font-weight:600;line-height:1.45}article details{margin:0;padding:0;flex:1}article small{display:block;margin-top:4px}input[type=checkbox]{width:24px;height:24px;accent-color:black;flex:none}nav{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);width:min(95%,540px);background:#ffffffef;box-shadow:0 5px 34px #0002;border-radius:40px;padding:7px;gap:2px;backdrop-filter:blur(15px)}nav button{flex:1;background:transparent;font-size:14px;padding:14px 3px;border-radius:25px}.hero{display:flex;align-items:center;gap:6%;padding:24px 5%}.ring{width:43%;max-width:210px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center}.inner{background:white;border-radius:50%;width:84%;height:84%;display:flex;flex-direction:column;justify-content:center;text-align:center}.inner b{font-size:clamp(23px,6vw,40px);letter-spacing:-1px}.stats{flex:1;font-size:14px}progress{accent-color:#111;width:100%;height:10px;margin:5px 0 11px}label{display:block;font-size:14px}label input{width:100%;margin-top:6px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}svg{width:100%;max-height:230px}.week button{flex:1;padding:11px 0;font-size:14px}.week{gap:4px}li{margin:7px 0}ul{padding-left:19px}select{font-size:14px}article:has(:checked) summary{color:#666}button:hover{box-shadow:inset 0 0 0 1px #999}
-</style>
+.ink{background:#111;color:white}.ink small{color:#ccc}.ink h2{font-size:clamp(24px,4vw,36px)}.tanks{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;text-align:center;margin-top:14px}.tanks button:first-child{display:block;width:100%;padding:10px 0;font-size:13px;background:#f5f5f7;margin-bottom:6px}.tanks button:disabled{opacity:.45}nav{width:min(98%,650px)}nav button{font-size:clamp(10px,2.9vw,14px);padding:14px 1px}summary{overflow-wrap:anywhere}section p{line-height:1.65}</style>
 <header><span><b class=logo>MH</b> PERFORMANCE</span><input aria-label="Fecha del registro" type=date id=day></header><div id=tools hidden><p class=row><small id=status>Bloqueo tras 5 min de inactividad</small><button onclick="lock()">Bloquear</button></p></div><main id=app></main><nav id=bar></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.js"></script><script>
 const $=id=>document.getElementById(id),date=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),today=date(new Date())
@@ -21,8 +21,8 @@ H:['Salmón con papa',629,39,68,22,'salmón 145,papa 300,aceite 5,V','Cocina el 
 I:['Pollo al ajo con papas',636,39,68,24,'pollo 100,papa 300,aceite 20,V','Dora las papas y verduras con la mitad del aceite. Calienta el pollo con ajo y termina con el resto del aceite.']}
 recipes.R=['Plátano para correr',125,1,30,0,'plátano 130','Antes de una carrera habitual. Para tiradas largas ajusta la alimentación por separado.']
 recipes.L=[...recipes.C];Object.assign(recipes.L,{0:'Pollo con arroz · descanso',1:539,2:43,3:49,5:recipes.C[5].replace('230','130')})
-const plan=['Z W A C E H','J W B D F I','Z W A C G I','J W B D E H','Z W A C F H','R W B D E I J','J W A L G H'].map(x=>x.split(' ')),slots=['Antes de entrenar','Malteada','Desayuno','Comida','Media tarde','Cena','Con el desayuno'],fields=['Peso · kg','Ombligo · cm','Cintura · cm','Cuello · cm','Pecho · cm','Brazo · cm'],tabs=['Menú','Recetas','Avance','Compras']
-let page=0,metric=0,data={},warn=''
+const plan=['Z W A C E H','J W B D F I','Z W A C G I','J W B D E H','Z W A C F H','R W B D E I J','J W A L G H'].map(x=>x.split(' ')),slots=['Antes de entrenar','Malteada','Desayuno','Comida','Media tarde','Cena','Con el desayuno'],fields=['Peso · kg','Ombligo · cm','Cintura · cm','Cuello · cm','Pecho · cm','Brazo · cm'],tabs=['Mi día','Recetas','Avance','Compras','Inicio','Dashboard']
+let page=4,metric=0,data={},warn=''
 let secret,salt,prior,queue=Promise.resolve(),timer
 const slot='mh-performance.v2',enc=new TextEncoder(),random=n=>crypto.getRandomValues(new Uint8Array(n)),bytes=a=>new Uint8Array(a)
 async function derive(p,s){
@@ -63,12 +63,13 @@ function gate(){
  }catch{$('err').textContent='Revisa la contraseña, el respaldo y el acceso al almacenamiento.'}finally{b.disabled=false}
  }
 }
+const extra=/^(white|blue|clear|rest|active|intake|source|closed)$/
 function toRows(owner,records){
  const rows=[]
  for(const [day,log] of Object.entries(records)){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(day))throw Error('Fecha inválida')
   for(const [field,v] of Object.entries(log)){
-   if(field==='body'&&Array.isArray(v)){
+   if(extra.test(field)&&Number.isFinite(v)&&v>=0)rows.push({owner,day,field,value:v});else if(field==='body'&&Array.isArray(v)){
     v.slice(0,6).forEach((value,i)=>{
      if(value===null)return
      if(!Number.isFinite(value)||value<0.1||value>500)throw Error('Medida inválida')
@@ -83,7 +84,7 @@ function applyRow(records,owner,row){
  if(row.owner!==owner)return
  const {day,field,value}=row
  const log=records[day]??={}
- if(/^m[0-5]$/.test(field))(log.body??=Array(6).fill(null))[Number(field[1])]=Number(value)
+ if(extra.test(field))log[field]=Number(value);else if(/^m[0-5]$/.test(field))(log.body??=Array(6).fill(null))[Number(field[1])]=Number(value)
  else if(/^(s\d{1,2}|[0-6])$/.test(field))log[field]=!!Number(value)
 }
 async function readCloud(client,owner){
@@ -174,13 +175,73 @@ async function migrate(){
 function items(k){return recipes[k][5].replace(',V',',brócoli 60,calabacita 50,nopal 40').replace(',F',',pepino 60,lechuga 40,jitomate 40,cebolla 10').split(',').map(s=>[s.slice(0,s.lastIndexOf(' ')),+s.split(' ').pop()])}
 function unit(n){return ['agua','jugo de toronja'].includes(n)?'ml':'g'}
 function card(k,i=-1,done=false){let [name,e,p,c,g,,prep]=recipes[k];return '<article><details><summary>'+name+'</summary><ul>'+items(k).map(([n,v])=>'<li>'+n+' · '+v+' '+unit(n)+'</li>').join('')+'</ul><p>'+prep+'</p><small>Proteínas animales, arroz, papa y lentejas cocidos. Atún escurrido. Huevo sin cascarón y verduras en crudo.</small></details>'+(i<0?'':'<input aria-label="Consumido '+name+'" type=checkbox '+(done?'checked':'')+' onchange="toggle('+i+',this.checked)">')+'</article>'.replace('xyz','') }
-function toggle(i,v){if(owner)return push($('day').value,{[i]:v});data[$('day').value][i]=v;save()}
+const bottles=[['white','Stanley',711,'#fff'],['blue','Norday',1182,'#2864bb'],['clear','Transparente',700,'#dae6ed']]
+const readings=[
+['Disciplina','Cuando falten ganas, empieza por ponerte los tenis.','Un hábito crece cuando le quitas obstáculos.','El que persevera alcanza.','El primer minuto','La alarma suena y todavía está oscuro. Anoche dejaste la ropa junto a la cama y preparaste el termo. Sin darte cuenta, ayer ya hiciste una parte del entrenamiento de hoy. Antes de dormir, piensa qué pequeña decisión puede facilitarte la mañana.'],
+['Liderazgo','Dale a alguien la confianza de tomar una decisión hoy.','La calidad de una pregunta puede cambiar una reunión.','Hablando se entiende la gente.','Antes de dar la orden','En una falla de red, quien está en campo ve detalles que nunca llegarán al tablero. Antes de proponer tu solución, pregunta qué está viendo esa persona y qué intentaría primero. Quizá resuelvan la falla más rápido. También estarás formando a quien podrá dirigir la siguiente guardia.'],
+['Calma','Puedes avanzar sin cargar con toda la semana a la vez.','Una pausa abre espacio para elegir la respuesta.','Más vale maña que fuerza.','El siguiente kilómetro','Imagina que vas a media carrera y el ritmo de otros empieza a inquietarte. Revisa tu respiración y elige un paso que puedas sostener hasta la siguiente curva. Aplica lo mismo a un pendiente que hoy te abruma. ¿Cuál es la siguiente curva?'],
+['Amistad','Hazle saber a alguien que hoy te acordaste de él.','Escuchar también es una forma de acompañar.','En la necesidad se conoce la amistad.','Un mensaje a tiempo','A veces esperamos a tener una tarde libre para marcarle a un amigo. Mientras tanto pasan meses. Hoy puedes enviarle una nota breve recordando algo que aprendiste de él. Si te cuenta una preocupación, pregúntale si quiere un consejo o simplemente compañía.'],
+['Fe','Pon en manos de Dios tu preocupación y da el paso que te toca.','La gratitud se vuelve visible en la manera de tratar a los demás.','A Dios rogando y con el mazo dando.','Una oración cotidiana','Piensa en alguien que te haya ayudado esta semana sin pedir reconocimiento. Dale gracias a Dios por esa persona. Después busca una forma concreta de corresponderle, aunque sea cubriendo una tarea que le permita llegar temprano a casa.'],
+['Resistencia','Corre el kilómetro que tienes enfrente.','El esfuerzo se aprende y el descanso también.','Paso a paso se llega lejos.','El regreso','Un corredor recuerda con orgullo sus carreras largas. También cuentan las mañanas en que salió a trotar suave después de una semana complicada. La próxima vez que cambies el plan, pregúntate qué decisión te permitirá regresar mañana con energía.'],
+['Armonía','Reserva un momento del día para estar presente.','Aquello a lo que prestas atención recibe tu tiempo.','Cada cosa a su tiempo.','La mesa','Durante una comida deja el teléfono fuera de alcance. Pregunta a quien esté contigo qué fue lo mejor de su semana y espera la respuesta completa. Tal vez descubras una alegría que habría pasado inadvertida entre tantos pendientes.']]
+function home(dt){
+ const n=Math.floor(Date.UTC(dt.getFullYear(),dt.getMonth(),dt.getDate())/86400000),r=readings[(n+3)%7]
+ return '<h1>'+r[0]+'</h1><section class=ink><small>01　 MOTIVACIÓN</small><h2>'+r[1]+'</h2></section><section><small>02　 REFLEXIÓN Y APRENDIZAJE</small><h2>'+r[2]+'</h2></section><section><small>03　 REFRÁN</small><h2>«'+r[3]+'»</h2></section><section><small>04　 LECTURA DEL DÍA</small><h2>'+r[4]+'</h2><p>'+r[5]+'</p></section><button class=primary onclick="page=0;draw();scrollTo(0,0)">Ver mi día →</button>'
+}
+function amount(l){return bottles.reduce((s,[k,,ml])=>s+(l[k]||0)*ml,0)}
+function liters(l){return (amount(l)/1000).toFixed(3)+' L'}
+function change(patch){editing=false;
+ const d=$('day').value
+ if(!d)return
+ if(owner){$('app').inert=true;push(d,patch);queue.finally(()=>$('app').inert=false)}
+ else{Object.assign(data[d],patch);save()}
+}
+function drink(k,x){change({[k]:(data[$('day').value][k]||0)+x})}
+function water(l){
+ return '<section><div class=row><h2>Agua</h2><strong style="font-size:26px">'+liters(l)+'</strong></div><small>Toca + por cada termo completo. Usa − para corregir.</small><div class=tanks>'+bottles.map(([k,name,ml,color])=>{
+ const v=l[k]||0
+ return `<div><button aria-label="Sumar ${name}" onclick="drink('${k}',1)" ${v>=99?'disabled':''}><svg viewBox="0 0 60 80" style="height:62px"><rect x="18" y="3" width="24" height="10" rx="3"/><rect x="11" y="15" width="38" height="61" rx="10" stroke="#222" stroke-width="2" fill="${color}"/><path d="M18 26v36" stroke="#999" opacity=".55" stroke-width="3"/></svg><b>${name}</b><br>${ml} ml<br><strong style="font-size:26px">+</strong></button><button aria-label="Restar ${name}" onclick="drink('${k}',-1)" ${v?'':'disabled'}>−</button> × ${v}</div>`
+ }).join('')+'</div></section>'
+}
+function net(l){
+ if(!l.closed||!l.rest||!(l.active>=0)||!(l.intake>0))return null
+ const spent=l.rest+l.active,diff=spent-l.intake
+ return {spent,diff,pct:100*diff/spent}
+}
+function caption(x){return !x?'Pendiente':(x.diff>0?'Déficit':x.diff<0?'Superávit':'Equilibrio')+' · '+Math.abs(x.diff).toFixed(0)+' kcal · '+Math.abs(x.pct).toFixed(1)+'%'}
+function energy(l,total,d){
+ return `<section><h2>Balance estimado</h2><b>${caption(net(l))}</b><p>Usa los totales del día de una sola app. La actividad ya incluye tus entrenamientos.</p><form id=energy onsubmit="event.preventDefault();finishDay()"><select aria-label="Fuente" id=src><option>Garmin</option><option ${l.source?'selected':''}>Apple Salud</option></select><p class=grid>${['Reposo','Actividad','Comida total'].map((name,i)=>`<label>${name} · kcal<input type=number inputmode=decimal required step=any min=${i===1?0:1} max=50000 id=e${i} value="${l[['rest','active','intake'][i]]??(i===2?total:'')}"></label>`).join('')}</p><p>Menú marcado · ${total} kcal. Ajusta la comida total por extras o porciones distintas. Al cambiar las comidas se reabre el día.</p><button class=primary ${d>date(new Date())?'disabled':''}>Confirmar día completo</button> ${l.closed?'<button type=button onclick="change({closed:0})">Reabrir</button>':''}</form></section>`
+}
+function finishDay(){change({source:$('src').selectedIndex,rest:+$('e0').value,active:+$('e1').value,intake:+$('e2').value,closed:1})}
+function board(d){
+ const days=Object.keys(data).filter(k=>k<=d&&(amount(data[k])||net(data[k])||k===d||Object.keys(data[k]).some(x=>/^\d$/.test(x)))).sort().reverse()
+ const complete=days.filter(k=>net(data[k])),wins=complete.filter(k=>net(data[k]).diff>0)
+ let streak=0,cur=new Date(d+'T12:00')
+ if(d===date(new Date())&&!net(data[d]))cur.setDate(cur.getDate()-1)
+ while(net(data[date(cur)]||{})?.diff>0){streak++;cur.setDate(cur.getDate()-1)}
+ return '<h1>Dashboard</h1><small>Historial hasta '+d+'</small><section class="ink grid"><div>Días en déficit<h1>'+wins.length+' / '+complete.length+'</h1></div><div>Racha actual<h1>'+streak+' días</h1></div></section><p>Solo cuentan los días confirmados. Una fecha pendiente interrumpe la racha, excepto hoy si sigue abierto.</p><section><h2>Balance diario</h2><small>Porcentaje = (gasto − consumo) ÷ gasto × 100. Las barras indican la magnitud del balance estimado.</small>'+days.map(k=>{
+ let l=data[k],x=net(l)
+ return `<div style="border-top:1px solid #ddd;padding:14px 0"><div class=row><button onclick="page=0;pick('${k}');scrollTo(0,0)">${k} ↗</button><b>${liters(l)}</b></div><p>${caption(x)}</p>${x?`<div style="background:#eee"><div style="height:7px;background:${x.diff>0?'#111':'#888'};width:${Math.min(100,Math.abs(x.pct))}%"></div></div><small>${l.source?'Apple Salud':'Garmin'} · Gasto ${x.spent} kcal · Consumo ${l.intake} kcal</small>`:''}</div>`
+ }).join('')+'</section>'
+}
+
+function toggle(i,v){
+ const day=$('day').value,l=data[day],menu=plan[(new Date(day+'T12:00').getDay()+6)%7]
+ change({[i]:v,closed:0,intake:menu.reduce((sum,k,j)=>sum+((i===j?v:l[j])?recipes[k][1]:0),0)})
+}
+function meal(k,i,idx){
+ let time=['04:40','07:00','08:00','12:30','16:30','20:00','08:00'][i]
+ if(idx===6&&i<2)time=['08:00','10:30'][i]
+ if(idx===5&&i<2)time=['06:00','07:30'][i]
+ const note={J:'Carbohidratos del jugo',Z:'Energía previa a las pesas',R:'Carbohidratos antes de correr',A:'Proteína del huevo y energía de la tortilla',B:'Proteína del pollo y carbohidratos para recuperar energía',C:'Arroz para reponer energía y pollo para el músculo',D:'Fibra de las lentejas y proteína del pollo',E:'Proteína de camarón y grasa del aguacate',F:'Proteína de atún y grasa del aguacate',G:'Pulpo como fuente de proteína',H:'Proteína y omega 3 del salmón',I:'Proteína del pollo y carbohidratos de la papa',W:'Proteína de suero y creatina',L:'Proteína y una porción menor de arroz'}
+ return '<b>'+time+'</b> · '+(idx===6&&i===0?'Desayuno':slots[i])+' · '+recipes[k][1]+' kcal<br><small>'+note[k]+'<br>Proteína '+recipes[k][2]+' g · Carbos '+recipes[k][3]+' g · Grasa '+recipes[k][4]+' g</small>'
+}
 function draw(){
 let d=$('day').value||today,dt=new Date(d+'T12:00'),idx=(dt.getDay()+6)%7,log=data[d]??={},menu=plan[idx],week=n=>{let x=new Date(dt);x.setDate(x.getDate()-idx+n);return date(x)},html=''
-$('bar').innerHTML=tabs.map((s,i)=>'<button class="'+(i===page?'on':'')+'" onclick="editing=false;page='+i+';draw();scrollTo(0,0)">'+s+'</button>').join('')
-if(page===0){
+$('bar').innerHTML=[4,0,5,1,2,3].map(i=>'<button class="'+(i===page?'on':'')+'" onclick="editing=false;page='+i+';draw();scrollTo(0,0)">'+tabs[i]+'</button>').join('')
+if(page===4)html=home(dt);else if(page===5)html=board(d);else if(page===0){
 let target=idx===5?2570:idx===6?2330:2450,tot=[0,0,0,0];menu.forEach((k,i)=>{if(log[i])tot.forEach((v,j)=>tot[j]+=recipes[k][j+1])})
-html='<h1>'+['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'][idx]+' <small style="font-size:16px;letter-spacing:0"> / '+(idx<5?'Fuerza':idx===5?'Carrera':'Descanso')+'</small></h1><div class="row week">'+plan.map((_,n)=>'<button class="'+(idx===n?'on':'')+'" onclick="pick(\''+week(n)+'\')">'+'LMMJVSD'[n]+'<br>'+week(n).slice(-2)+'</button>').join('')+'</div><section class=hero><div class=ring style="background:conic-gradient(#141414 '+Math.min(100,100*tot[0]/target)+'%,#ededf0 0)"><div class=inner><b>'+tot[0]+'</b><small>de '+target+' kcal</small></div></div><div class=stats>'+['Proteína','Carbos','Grasa'].map((s,i)=>{let m=[188,267+(target-2450)/4,70][i];return '<div class=row>'+s+' <b>'+tot[i+1]+'/'+m+' g</b></div><progress value='+tot[i+1]+' max='+m+'></progress>'}).join('')+'</div></section><h2>Tu menú</h2><p>Toca el platillo para ver la receta. Marca lo que comiste.</p>'+menu.map((k,i)=>'<small>'+(idx===6&&i===0?'Con el desayuno':slots[i])+' · '+recipes[k][1]+' kcal</small>'+card(k,i,log[i])).join('')+'<p>Valores aproximados. Mantén los tuppers perecederos a 4 °C o menos hasta consumirlos.</p>'
+html='<h1>'+['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'][idx]+' <small style="font-size:16px;letter-spacing:0"> / '+(idx<5?'Fuerza':idx===5?'Carrera':'Descanso')+'</small></h1><div class="row week">'+plan.map((_,n)=>'<button class="'+(idx===n?'on':'')+'" onclick="pick(\''+week(n)+'\')">'+'LMMJVSD'[n]+'<br>'+week(n).slice(-2)+'</button>').join('')+'</div><section class=hero><div class=ring style="background:conic-gradient(#141414 '+Math.min(100,100*tot[0]/target)+'%,#ededf0 0)"><div class=inner><b>'+tot[0]+'</b><small>de '+target+' kcal</small></div></div><div class=stats>'+['Proteína','Carbos','Grasa'].map((s,i)=>{let m=[188,267+(target-2450)/4,70][i];return '<div class=row>'+s+' <b>'+tot[i+1]+'/'+m+' g</b></div><progress value='+tot[i+1]+' max='+m+'></progress>'}).join('')+'</div></section>'+water(log)+'<h2>Tu menú</h2><p>Horarios sugeridos. Toca un platillo para ver la receta y marca las porciones consumidas.</p>'+menu.map((k,i)=>meal(k,i,idx)+card(k,i,log[i])).join('')+'<p>Valores aproximados. Mantén los tuppers perecederos a 4 °C o menos hasta consumirlos.</p>'+energy(log,tot[0],d)
 }else if(page===1)html='<h1>Recetas</h1>'+Object.keys(recipes).map(k=>'<small>'+recipes[k][1]+' kcal · '+recipes[k][2]+' g proteína · '+recipes[k][3]+' g carbos · '+recipes[k][4]+' g grasa</small>'+card(k)).join('')
 else if(page===2){
 let arr=Object.keys(data).sort().filter(x=>data[x].body?.[metric]>0),vals=arr.map(x=>data[x].body[metric]),low=Math.min(...vals),range=Math.max(...vals)-low||1,pts=vals.map((v,i)=>[25+550*(Date.parse(arr[i])-Date.parse(arr[0]))/(Date.parse(arr.at(-1))-Date.parse(arr[0])||1),155-125*(v-low)/range])
@@ -195,6 +256,6 @@ function pick(d){editing=false;$('day').value=d;draw()}
 function record(){if(owner){let body=fields.map((_,i)=>+$('f'+i).value||null);return push($('day').value,{body})}data[$('day').value].body=fields.map((_,i)=>+$('f'+i).value||null);save();scrollTo(0,0)}
 async function backup(){await queue;let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([prior],{type:'application/json'}));a.download='registro-MH.json';a.click()}
 $('day').onchange=()=>pick($('day').value||today);start()
-document.addEventListener('input',e=>{if(owner&&/^f[0-5]$/.test(e.target.id))editing=true})
+document.addEventListener('input',e=>{if(owner&&(/^[fe][0-5]$/.test(e.target.id)||e.target.id==='src'))editing=true})
 
 </script></html>
